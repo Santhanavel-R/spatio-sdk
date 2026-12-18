@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement name="spatio-root" class="spatio-root">
+
+        <!-- Section 1: Rotation Driver (Read-Only, Always Expanded) -->
+        <ui:VisualElement name="card-driver" class="spatio-card">
+            <ui:VisualElement name="header-driver" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-driver" class="spatio-section-icon" />
+                    <ui:Label text="Rotation Driver" class="spatio-card-title" />
+                    <ui:Label text="(Read-Only)" class="spatio-card-subtitle" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="body-driver" class="spatio-card-body">
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-axis" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-axis" label="Axis" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-range" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-range" label="Range" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-custom-angle" class="spatio-row spatio-hidden">
+                    <ui:Image name="icon-custom" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-custom-angle" label="Angle" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-direction" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-direction" label="Direction" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-divider" />
+                <uie:PropertyField name="prop-ref-lever" label="Lever" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-transformer" label="Transformer" class="spatio-ref-field" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

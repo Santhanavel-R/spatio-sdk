@@ -1,64 +1,65 @@
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Spatio.Interact.Editor
 {
     [CustomEditor(typeof(RotateInteractionUI))]
     public class RotateInteractionUIEditor : UnityEditor.Editor
     {
-        private SerializedProperty leverTypeProp;
-        private SerializedProperty tltTruckLeverProp;
-        private SerializedProperty licTruckLeverProp;
-        private SerializedProperty plantLeverProp;
-        private SerializedProperty nameTextProp;
-        private SerializedProperty fontSizeProp;
+        private const string UxmlPath = "Packages/com.spatio.interact/Editor/RotateInteraction/RotateInteractionUIEditor.uxml";
+        private const string UssPath = "Packages/com.spatio.interact/Editor/GrabInteraction/GrabPickableEditor.uss";
+        private const string IconsDir = "Packages/com.spatio.interact/Editor/GrabInteraction/Icons/";
 
-        private void OnEnable()
+        public override VisualElement CreateInspectorGUI()
         {
-            leverTypeProp = serializedObject.FindProperty("leverType");
-            tltTruckLeverProp = serializedObject.FindProperty("tltTruckLever");
-            licTruckLeverProp = serializedObject.FindProperty("licTruckLever");
-            plantLeverProp = serializedObject.FindProperty("plantLever");
-            nameTextProp = serializedObject.FindProperty("nameText");
-            fontSizeProp = serializedObject.FindProperty("fontSize");
+            VisualElement root = new VisualElement();
+
+            VisualTreeAsset uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
+            if (uxml == null)
+            {
+                root.Add(new HelpBox($"Missing UXML at {UxmlPath}", HelpBoxMessageType.Error));
+                return root;
+            }
+
+            uxml.CloneTree(root);
+
+            StyleSheet uss = AssetDatabase.LoadAssetAtPath<StyleSheet>(UssPath);
+            if (uss != null)
+            {
+                root.styleSheets.Add(uss);
+            }
+
+            SetIcon(root, "icon-section-ui", "icon_sparkle.png");
+            SetIcon(root, "icon-ui-text", "icon_pencil.png");
+            SetIcon(root, "icon-font-size", "icon_ruler.png");
+
+            BindReadOnly(root, "prop-default-text", "defaultText");
+            BindReadOnly(root, "prop-font-size", "fontSize");
+            BindReadOnly(root, "prop-ref-root", "uiRoot");
+            BindReadOnly(root, "prop-ref-tmp", "nameText");
+
+            return root;
         }
 
-        public override void OnInspectorGUI()
+        private static void SetIcon(VisualElement root, string elementName, string fileName)
         {
-            serializedObject.Update();
+            Image img = root.Q<Image>(elementName);
+            if (img == null) return;
 
-            RotateInteractionUI ui = (RotateInteractionUI)target;
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(IconsDir + fileName);
+            if (tex != null) img.image = tex;
+        }
 
-            // Draw Lever Category selection
-            EditorGUILayout.PropertyField(leverTypeProp);
+        private void BindReadOnly(VisualElement root, string elementName, string propertyName)
+        {
+            PropertyField field = root.Q<PropertyField>(elementName);
+            SerializedProperty prop = serializedObject.FindProperty(propertyName);
+            if (field == null || prop == null) return;
 
-            EditorGUILayout.Space(5);
-            EditorGUILayout.LabelField("Lever Selection", EditorStyles.boldLabel);
-
-            // Dynamically display ONLY the dropdown for the selected lever type
-            LeverType selectedType = (LeverType)leverTypeProp.enumValueIndex;
-            switch (selectedType)
-            {
-                case LeverType.TLTTruck:
-                    EditorGUILayout.PropertyField(tltTruckLeverProp, new GUIContent("TLT Truck Lever"));
-                    break;
-                case LeverType.LICTruck:
-                    EditorGUILayout.PropertyField(licTruckLeverProp, new GUIContent("LIC Truck Lever"));
-                    break;
-                case LeverType.Plant:
-                    EditorGUILayout.PropertyField(plantLeverProp, new GUIContent("Plant Lever"));
-                    break;
-            }
-
-            EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField("UI References & Styles", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(nameTextProp);
-            EditorGUILayout.PropertyField(fontSizeProp);
-
-            if (serializedObject.ApplyModifiedProperties())
-            {
-                ui.UpdateUI();
-            }
+            field.BindProperty(prop);
+            field.SetEnabled(false);
         }
     }
 }

@@ -1,0 +1,185 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement name="spatio-root" class="spatio-root">
+
+        <!-- Play Mode Bar -->
+        <ui:VisualElement name="play-bar" class="spatio-play-bar spatio-hidden">
+            <ui:Button name="btn-open" text="Open" class="spatio-btn" />
+            <ui:Button name="btn-close" text="Close" class="spatio-btn" />
+            <ui:Button name="btn-cancel" text="Cancel" class="spatio-btn" />
+            <ui:Button name="btn-reset" text="Reset" class="spatio-btn spatio-btn--last" />
+        </ui:VisualElement>
+
+        <!-- Section 1: General -->
+        <ui:VisualElement name="card-general" class="spatio-card">
+            <ui:VisualElement name="header-general" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-general" class="spatio-section-icon" />
+                    <ui:Label text="General" class="spatio-card-title" />
+                </ui:VisualElement>
+                <ui:Label name="chevron-general" text="v" class="spatio-chevron" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body-general" class="spatio-card-body">
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-mode" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-behavior-mode" label="Mode" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-show-ui" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-show-ui" label="Show UI" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-ui-text" class="spatio-row">
+                    <ui:Image name="icon-ui-text" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-ui-text" label="UI Text" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-ui-size" class="spatio-row">
+                    <ui:Image name="icon-ui-size" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-ui-size" label="Font Size" class="spatio-row-control" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="spatio-divider" />
+
+                <ui:VisualElement name="group-driver-settings">
+                    <ui:VisualElement class="spatio-row">
+                        <ui:Image name="icon-drv-axis" class="spatio-prop-icon" />
+                        <uie:PropertyField name="prop-drv-axis" label="Axis" class="spatio-row-control" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="spatio-row">
+                        <ui:Image name="icon-drv-range" class="spatio-prop-icon" />
+                        <uie:PropertyField name="prop-drv-range" label="Range" class="spatio-row-control" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-drv-custom" class="spatio-row spatio-hidden">
+                        <ui:Image name="icon-drv-custom" class="spatio-prop-icon" />
+                        <ui:VisualElement class="spatio-slider-row">
+                            <ui:Slider name="slider-drv-custom" label="Angle" low-value="1" high-value="360" />
+                            <uie:FloatField name="field-drv-custom" class="spatio-slider-value" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="spatio-row">
+                        <ui:Image name="icon-drv-dir" class="spatio-prop-icon" />
+                        <uie:PropertyField name="prop-drv-direction" label="Direction" class="spatio-row-control" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Section 2A: State-Based Settings -->
+        <ui:VisualElement name="card-state-based" class="spatio-card">
+            <ui:VisualElement name="header-state-based" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-state" class="spatio-section-icon" />
+                    <ui:Label text="State-Based Settings" class="spatio-card-title" />
+                </ui:VisualElement>
+                <ui:Label name="chevron-state-based" text="v" class="spatio-chevron" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body-state-based" class="spatio-card-body">
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-open-angle" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-opened-angle" label="Open Angle" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-closed-angle" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-closed-angle" label="Closed Angle" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-tolerance" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-tolerance" label="Tolerance" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-starts-opened" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-starts-opened" label="Starts Opened" class="spatio-row-control" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="spatio-divider" />
+
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-hl-mode" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-hl-lifecycle" label="Highlight" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-sb-highlight" class="spatio-row">
+                    <ui:Image name="icon-sb-hl" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-sb-highlight" label="Object Highlight" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-open-hl" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-open-guide" label="Open Highlight" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-close-hl" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-close-guide" label="Close Highlight" class="spatio-row-control" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Section 2B: Continuous Settings -->
+        <ui:VisualElement name="card-continuous" class="spatio-card spatio-hidden">
+            <ui:VisualElement name="header-continuous" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-continuous" class="spatio-section-icon" />
+                    <ui:Label text="Continuous Settings" class="spatio-card-title" />
+                </ui:VisualElement>
+                <ui:Label name="chevron-continuous" text="v" class="spatio-chevron" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body-continuous" class="spatio-card-body">
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-cont-dir" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-cont-direction" label="Open Direction" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-cont-count" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-cont-count" label="Rotation Count" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-cont-tol" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-cont-tolerance" label="Tolerance" class="spatio-row-control" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="spatio-divider" />
+
+                <ui:VisualElement name="row-cont-highlight" class="spatio-row">
+                    <ui:Image name="icon-cont-hl" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-cont-highlight" label="Object Highlight" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-cont-arrow" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-direction-arrow" label="Direction Arrow" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-use-anim" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-use-anim" label="Animation" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-anim-cont" class="spatio-row">
+                    <ui:Image name="icon-anim-cont" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-animator-cont" label="Animator" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-open-anim" class="spatio-row">
+                    <ui:Image name="icon-open-anim" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-open-anim" label="Open Anim" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-close-anim" class="spatio-row">
+                    <ui:Image name="icon-close-anim" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-close-anim" label="Close Anim" class="spatio-row-control" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Section 3: References (Read-Only) -->
+        <ui:VisualElement name="card-refs" class="spatio-card">
+            <ui:VisualElement name="header-refs" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-refs" class="spatio-section-icon" />
+                    <ui:Label text="References" class="spatio-card-title" />
+                    <ui:Label text="(Read-Only)" class="spatio-card-subtitle" />
+                </ui:VisualElement>
+                <ui:Label name="chevron-refs" text=">" class="spatio-chevron" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body-refs" class="spatio-card-body spatio-hidden">
+                <uie:PropertyField name="prop-ref-driver" label="Driver" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-grabbable" label="Grabbable" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-hand-grab" label="Hand Grab" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-colliders" label="Colliders" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-ui" label="UI" class="spatio-ref-field" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

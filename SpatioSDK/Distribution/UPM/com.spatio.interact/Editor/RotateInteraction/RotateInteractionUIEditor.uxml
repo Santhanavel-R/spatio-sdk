@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement name="spatio-root" class="spatio-root">
+
+        <ui:VisualElement name="card-ui" class="spatio-card">
+            <ui:VisualElement name="header-ui" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-ui" class="spatio-section-icon" />
+                    <ui:Label text="Rotate Interaction UI" class="spatio-card-title" />
+                    <ui:Label text="(Read-Only)" class="spatio-card-subtitle" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="body-ui" class="spatio-card-body">
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-ui-text" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-default-text" label="UI Text" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-font-size" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-font-size" label="Font Size" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-divider" />
+                <uie:PropertyField name="prop-ref-root" label="UI Root" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-tmp" label="TMP Text" class="spatio-ref-field" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>
