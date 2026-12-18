@@ -2,7 +2,8 @@
   "name": "Spatio.Interact.Editor",
   "rootNamespace": "Spatio.Interact.Editor",
   "references": [
-    "Spatio.Interact.Runtime"
+    "Spatio.Interact.Runtime",
+    "Oculus.Interaction"
   ],
   "includePlatforms": [
     "Editor"

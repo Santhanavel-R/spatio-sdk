@@ -3,78 +3,129 @@
 
         <!-- Play Mode Bar -->
         <ui:VisualElement name="play-bar" class="spatio-play-bar spatio-hidden">
-            <ui:Button name="btn-start-interaction" text="Start" class="spatio-btn spatio-play-btn" />
-            <ui:Button name="btn-place-target" text="Place" class="spatio-btn spatio-play-btn" />
-            <ui:Button name="btn-reset" text="Reset" class="spatio-btn spatio-play-btn spatio-play-btn--last" />
+            <ui:Button name="btn-start-interaction" text="Start" class="spatio-btn" />
+            <ui:Button name="btn-place-target" text="Place" class="spatio-btn" />
+            <ui:Button name="btn-reset" text="Reset" class="spatio-btn spatio-btn--last" />
         </ui:VisualElement>
 
-        <!-- Card 1: Placement & Snap -->
+        <!-- Section 1: Placement & Snap -->
         <ui:VisualElement name="card-placement" class="spatio-card">
             <ui:VisualElement name="header-placement" class="spatio-card-header">
-                <ui:Label text="Placement &amp; Snap" class="spatio-card-title" />
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-placement" class="spatio-section-icon" />
+                    <ui:Label text="Placement &amp; Snap" class="spatio-card-title" />
+                </ui:VisualElement>
                 <ui:Label name="chevron-placement" text="v" class="spatio-chevron" />
             </ui:VisualElement>
             <ui:VisualElement name="body-placement" class="spatio-card-body">
-                <uie:PropertyField name="prop-current-target" label="Target" class="spatio-field" />
-                <ui:Foldout name="foldout-candidates" text="Candidate Targets" value="false" class="spatio-field">
-                    <uie:PropertyField name="prop-candidate-targets" label="Targets" />
-                </ui:Foldout>
-                <ui:VisualElement class="spatio-subpanel">
-                    <uie:PropertyField name="prop-snap-mode" label="Snap Mode" class="spatio-field" />
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-target" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-current-target" label="Target" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row spatio-row--top">
+                    <ui:Image name="icon-candidates" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-candidate-targets" label="Candidates" class="spatio-row-control" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="spatio-divider" />
+
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-snap-mode" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-snap-mode" label="Snap Mode" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-distance" class="spatio-prop-icon" />
                     <ui:VisualElement class="spatio-slider-row">
-                        <ui:Slider name="slider-snap-distance" label="Snap Distance" low-value="0.05" high-value="2.0" />
-                        <ui:FloatField name="field-snap-distance" class="spatio-slider-value" />
+                        <ui:Slider name="slider-snap-distance" label="Distance" low-value="0.05" high-value="2.0" />
+                        <uie:FloatField name="field-snap-distance" class="spatio-slider-value" />
                     </ui:VisualElement>
-                    <uie:PropertyField name="prop-smooth-snap" label="Smooth Snap" class="spatio-field" />
-                    <ui:VisualElement name="row-snap-duration" class="spatio-slider-row spatio-indent">
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-smooth" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-smooth-snap" label="Smooth" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-snap-duration" class="spatio-row">
+                    <ui:Image name="icon-duration" class="spatio-prop-icon" />
+                    <ui:VisualElement class="spatio-slider-row">
                         <ui:Slider name="slider-snap-duration" label="Duration" low-value="0.05" high-value="2.0" />
-                        <ui:FloatField name="field-snap-duration" class="spatio-slider-value" />
+                        <uie:FloatField name="field-snap-duration" class="spatio-slider-value" />
                     </ui:VisualElement>
-                    <uie:PropertyField name="prop-reparent" label="Reparent On Place" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- Card 2: Grab & Highlight -->
+        <!-- Section 2: Grab & Highlight -->
         <ui:VisualElement name="card-grab" class="spatio-card">
             <ui:VisualElement name="header-grab" class="spatio-card-header">
-                <ui:Label text="Grab &amp; Highlight" class="spatio-card-title" />
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-grab" class="spatio-section-icon" />
+                    <ui:Label text="Grab &amp; Highlight" class="spatio-card-title" />
+                </ui:VisualElement>
                 <ui:Label name="chevron-grab" text="v" class="spatio-chevron" />
             </ui:VisualElement>
             <ui:VisualElement name="body-grab" class="spatio-card-body">
-                <uie:PropertyField name="prop-grab-type" label="Grab Type" class="spatio-field" />
-                <uie:PropertyField name="prop-highlight-lifecycle" label="Highlight Mode" />
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-grab" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-grab-type" label="Grab" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-highlight" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-highlight-lifecycle" label="Highlight" class="spatio-row-control" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- Card 3: Hand Pose -->
+        <!-- Section 3: Hand Pose -->
         <ui:VisualElement name="card-hand-pose" class="spatio-card">
             <ui:VisualElement name="header-hand-pose" class="spatio-card-header">
-                <ui:Label text="Hand Pose" class="spatio-card-title" />
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-hand-pose" class="spatio-section-icon" />
+                    <ui:Label text="Hand Pose" class="spatio-card-title" />
+                </ui:VisualElement>
                 <ui:Label name="chevron-hand-pose" text="v" class="spatio-chevron" />
             </ui:VisualElement>
             <ui:VisualElement name="body-hand-pose" class="spatio-card-body">
-                <ui:VisualElement name="hand-pose-missing" class="spatio-hidden">
-                    <ui:Button name="btn-create-hand-pose" text="Create HandGrabPose" class="spatio-btn" />
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-database" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-pose-database" label="Pose Database" class="spatio-row-control" />
                 </ui:VisualElement>
-                <ui:VisualElement name="hand-pose-fields">
-                    <uie:PropertyField name="prop-hand-side" label="Handedness" class="spatio-field" />
-                    <uie:PropertyField name="prop-hand-pose-preset" label="Hand Pose" />
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-pose" class="spatio-prop-icon" />
+                    <ui:VisualElement name="pose-dropdown-slot" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:Label name="label-pose-empty" text="Add pose entries to HandPoseDatabase." class="spatio-muted-note spatio-hidden" />
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-hand" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-hand-side" label="Hand" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-button-bar">
+                    <ui:Button name="btn-respawn-pose" class="spatio-btn">
+                        <ui:Image name="icon-spawn" class="spatio-btn-icon" />
+                        <ui:Label text="Spawn Pose" />
+                    </ui:Button>
+                    <ui:Button name="btn-select-pose" class="spatio-btn spatio-btn--last">
+                        <ui:Image name="icon-edit" class="spatio-btn-icon" />
+                        <ui:Label text="Edit Pose" />
+                    </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- Card 4: References (Read-Only) -->
+        <!-- Section 4: References (Read-Only) -->
         <ui:VisualElement name="card-refs" class="spatio-card">
             <ui:VisualElement name="header-refs" class="spatio-card-header">
-                <ui:Label text="References (Read-Only)" class="spatio-card-title" />
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-refs" class="spatio-section-icon" />
+                    <ui:Label text="References" class="spatio-card-title" />
+                    <ui:Label text="(Read-Only)" class="spatio-card-subtitle" />
+                </ui:VisualElement>
                 <ui:Label name="chevron-refs" text=">" class="spatio-chevron" />
             </ui:VisualElement>
             <ui:VisualElement name="body-refs" class="spatio-card-body spatio-hidden">
-                <uie:PropertyField name="prop-ref-grabbable" label="Grabbable" class="spatio-field" />
-                <uie:PropertyField name="prop-ref-hand-grabs" label="Hand Grab Interactables" class="spatio-field" />
-                <uie:PropertyField name="prop-ref-grabs" label="Grab Interactables" class="spatio-field" />
-                <uie:PropertyField name="prop-ref-grab-pose" label="Grab Pose" />
+                <uie:PropertyField name="prop-ref-grabbable" label="Grabbable" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-hand-grabs" label="Hand Grabs" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-grabs" label="Grab Interactables" class="spatio-ref-field" />
+                <uie:PropertyField name="prop-ref-grab-pose" label="Grab Pose" class="spatio-ref-field" />
             </ui:VisualElement>
         </ui:VisualElement>
 

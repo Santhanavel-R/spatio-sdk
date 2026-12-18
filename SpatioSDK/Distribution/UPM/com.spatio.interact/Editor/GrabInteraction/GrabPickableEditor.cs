@@ -1,3 +1,7 @@
+using Oculus.Interaction;
+using Oculus.Interaction.HandGrab;
+using Oculus.Interaction.HandGrab.Visuals;
+using Oculus.Interaction.Input;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -10,6 +14,8 @@ namespace Spatio.Interact.Editor
     {
         private const string UxmlPath = "Packages/com.spatio.interact/Editor/GrabInteraction/GrabPickableEditor.uxml";
         private const string UssPath = "Packages/com.spatio.interact/Editor/GrabInteraction/GrabPickableEditor.uss";
+        private const string IconsDir = "Packages/com.spatio.interact/Editor/GrabInteraction/Icons/";
+        private const string DefaultDatabasePath = "Packages/com.spatio.interact/Runtime/HandPoses/HandPoseDatabase.asset";
 
         public override VisualElement CreateInspectorGUI()
         {
@@ -32,6 +38,7 @@ namespace Spatio.Interact.Editor
 
             GrabPickable pickable = (GrabPickable)target;
 
+            AssignIcons(root);
             SetupPlayModeBar(root, pickable);
             SetupCollapsibleCards(root);
             BindPlacementSettings(root);
@@ -40,6 +47,42 @@ namespace Spatio.Interact.Editor
             SetupHandPoseSection(root, pickable);
 
             return root;
+        }
+
+        private static void AssignIcons(VisualElement root)
+        {
+            SetIcon(root, "icon-section-placement", "icon_crosshair.png");
+            SetIcon(root, "icon-target", "icon_target.png");
+            SetIcon(root, "icon-candidates", "icon_layers.png");
+            SetIcon(root, "icon-snap-mode", "icon_magnet.png");
+            SetIcon(root, "icon-distance", "icon_ruler.png");
+            SetIcon(root, "icon-smooth", "icon_wave.png");
+            SetIcon(root, "icon-duration", "icon_stopwatch.png");
+
+            SetIcon(root, "icon-section-grab", "icon_hand.png");
+            SetIcon(root, "icon-grab", "icon_hand.png");
+            SetIcon(root, "icon-highlight", "icon_sparkle.png");
+
+            SetIcon(root, "icon-section-hand-pose", "icon_hand.png");
+            SetIcon(root, "icon-database", "icon_database.png");
+            SetIcon(root, "icon-pose", "icon_gesture.png");
+            SetIcon(root, "icon-hand", "icon_direction.png");
+            SetIcon(root, "icon-spawn", "icon_play.png");
+            SetIcon(root, "icon-edit", "icon_pencil.png");
+
+            SetIcon(root, "icon-section-refs", "icon_layers.png");
+        }
+
+        private static void SetIcon(VisualElement root, string elementName, string fileName)
+        {
+            Image img = root.Q<Image>(elementName);
+            if (img == null) return;
+
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(IconsDir + fileName);
+            if (tex != null)
+            {
+                img.image = tex;
+            }
         }
 
         private void SetupPlayModeBar(VisualElement root, GrabPickable pickable)
@@ -111,8 +154,6 @@ namespace Spatio.Interact.Editor
                 serializedObject.FindProperty("snapDuration"),
                 0.05f,
                 2.0f);
-
-            root.Q<PropertyField>("prop-reparent").BindProperty(serializedObject.FindProperty("reparentOnPlace"));
         }
 
         private void BindSliderWithFloatField(VisualElement root, string sliderName, string fieldName, SerializedProperty prop, float min, float max)
@@ -155,6 +196,16 @@ namespace Spatio.Interact.Editor
             {
                 GrabPickable.GrabType type = (GrabPickable.GrabType)grabTypeProp.enumValueIndex;
                 handPoseCard.EnableInClassList("spatio-hidden", type != GrabPickable.GrabType.GrabPose);
+                if (type != GrabPickable.GrabType.GrabPose)
+                {
+                    ((GrabPickable)target).ApplyGrabPose();
+                }
+                else
+                {
+                    GrabPickable p = (GrabPickable)target;
+                    p.ApplyGrabPose();
+                    MarkMetaReferencesDirty(p);
+                }
             }
             RefreshGrabType();
             grabTypeField.RegisterValueChangeCallback(_ => RefreshGrabType());
@@ -164,14 +215,149 @@ namespace Spatio.Interact.Editor
 
         private void SetupHandPoseSection(VisualElement root, GrabPickable pickable)
         {
+            SerializedProperty dbProp = serializedObject.FindProperty("handPoseDatabase");
+            SerializedProperty indexProp = serializedObject.FindProperty("selectedPoseIndex");
+            SerializedProperty handSideProp = serializedObject.FindProperty("handSide");
+
+            if (dbProp.objectReferenceValue == null)
+            {
+                SpatioHandPoseDatabase defaultDb = AssetDatabase.LoadAssetAtPath<SpatioHandPoseDatabase>(DefaultDatabasePath);
+                if (defaultDb != null)
+                {
+                    serializedObject.Update();
+                    dbProp.objectReferenceValue = defaultDb;
+                    serializedObject.ApplyModifiedProperties();
+                }
+            }
+
+            PropertyField dbField = root.Q<PropertyField>("prop-pose-database");
+            dbField.BindProperty(dbProp);
+
             PropertyField handSideField = root.Q<PropertyField>("prop-hand-side");
-            PropertyField handPosePresetField = root.Q<PropertyField>("prop-hand-pose-preset");
+            handSideField.BindProperty(handSideProp);
 
-            handSideField.BindProperty(serializedObject.FindProperty("handSide"));
-            handPosePresetField.BindProperty(serializedObject.FindProperty("handPosePreset"));
+            VisualElement dropdownSlot = root.Q<VisualElement>("pose-dropdown-slot");
+            Label emptyLabel = root.Q<Label>("label-pose-empty");
+            Button spawnBtn = root.Q<Button>("btn-respawn-pose");
+            Button selectBtn = root.Q<Button>("btn-select-pose");
 
-            handSideField.RegisterValueChangeCallback(_ => pickable.ApplyGrabPose());
-            handPosePresetField.RegisterValueChangeCallback(_ => pickable.ApplyGrabPose());
+            void RebuildPoseDropdown()
+            {
+                dropdownSlot.Clear();
+                SpatioHandPoseDatabase db = dbProp.objectReferenceValue as SpatioHandPoseDatabase;
+                var entries = db != null ? db.Entries : null;
+
+                bool hasEntries = entries != null && entries.Count > 0;
+                emptyLabel.EnableInClassList("spatio-hidden", hasEntries);
+                spawnBtn.SetEnabled(hasEntries);
+
+                if (!hasEntries) return;
+
+                var names = new System.Collections.Generic.List<string>(entries.Count);
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    string name = entries[i] != null && !string.IsNullOrEmpty(entries[i].poseName)
+                        ? entries[i].poseName
+                        : $"Pose {i}";
+                    names.Add(name);
+                }
+
+                int currentIndex = Mathf.Clamp(indexProp.intValue, 0, names.Count - 1);
+                PopupField<string> popup = new PopupField<string>("Pose", names, currentIndex);
+                popup.RegisterValueChangedCallback(evt =>
+                {
+                    int newIdx = names.IndexOf(evt.newValue);
+                    if (newIdx >= 0)
+                    {
+                        serializedObject.Update();
+                        indexProp.intValue = newIdx;
+                        serializedObject.ApplyModifiedProperties();
+                        SpawnPoseIntoGrabPos(pickable, db.GetEntry(newIdx)?.posePrefab);
+                    }
+                });
+                dropdownSlot.Add(popup);
+            }
+
+            dbField.RegisterValueChangeCallback(_ => RebuildPoseDropdown());
+            handSideField.RegisterValueChangeCallback(_ =>
+            {
+                pickable.ApplyGrabPose();
+                MarkMetaReferencesDirty(pickable);
+            });
+
+            spawnBtn.clicked += () =>
+            {
+                SpatioHandPoseDatabase db = dbProp.objectReferenceValue as SpatioHandPoseDatabase;
+                var entry = db != null ? db.GetEntry(indexProp.intValue) : null;
+                SpawnPoseIntoGrabPos(pickable, entry?.posePrefab);
+            };
+
+            selectBtn.clicked += () =>
+            {
+                if (pickable.SpawnedPoseInstance != null)
+                {
+                    Selection.activeGameObject = pickable.SpawnedPoseInstance;
+                    EditorGUIUtility.PingObject(pickable.SpawnedPoseInstance);
+                }
+                else if (pickable.GrabPose != null)
+                {
+                    Selection.activeGameObject = pickable.GrabPose.gameObject;
+                    EditorGUIUtility.PingObject(pickable.GrabPose.gameObject);
+                }
+            };
+
+            RebuildPoseDropdown();
+        }
+
+        private void SpawnPoseIntoGrabPos(GrabPickable pickable, GameObject posePrefab)
+        {
+            if (pickable == null || posePrefab == null) return;
+
+            Undo.RecordObject(pickable, "Spawn Hand Pose");
+            Transform container = pickable.GrabPoseContainer;
+
+            if (pickable.SpawnedPoseInstance != null)
+            {
+                Undo.DestroyObjectImmediate(pickable.SpawnedPoseInstance);
+                pickable.SpawnedPoseInstance = null;
+            }
+
+            GameObject instance = PrefabUtility.InstantiatePrefab(posePrefab, container) as GameObject;
+            if (instance == null)
+            {
+                instance = Instantiate(posePrefab, container);
+            }
+
+            Undo.RegisterCreatedObjectUndo(instance, "Spawn Hand Pose");
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            pickable.SpawnedPoseInstance = instance;
+
+            HandGrabPose pose = instance.GetComponentInChildren<HandGrabPose>(true);
+            pickable.ConnectPoseToMetaScripts(pose);
+            MarkMetaReferencesDirty(pickable);
+            serializedObject.Update();
+            SceneView.RepaintAll();
+        }
+
+        private static void MarkMetaReferencesDirty(GrabPickable pickable)
+        {
+            if (pickable == null) return;
+            EditorUtility.SetDirty(pickable);
+            if (pickable.GrabPose != null)
+            {
+                EditorUtility.SetDirty(pickable.GrabPose);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(pickable.GrabPose);
+            }
+
+            foreach (var hg in pickable.GetComponentsInChildren<HandGrabInteractable>(true))
+            {
+                if (hg != null)
+                {
+                    EditorUtility.SetDirty(hg);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(hg);
+                }
+            }
         }
 
         private void BindReferencedObjects(VisualElement root)

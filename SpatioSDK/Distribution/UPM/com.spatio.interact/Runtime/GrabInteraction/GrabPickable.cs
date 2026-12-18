@@ -5,6 +5,7 @@ using HighlightPlus;
 #endif
 using Oculus.Interaction;
 using Oculus.Interaction.HandGrab;
+using Oculus.Interaction.HandGrab.Visuals;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -53,14 +54,6 @@ namespace Spatio.Interact
             Right
         }
 
-        public enum HandPosePreset
-        {
-            Default,
-            Pinch,
-            PowerGrab,
-            CylinderGrab
-        }
-
         public enum HighlightLifecycleMode
         {
             [Tooltip("Keeps target hidden until the pickable is grabbed, then hides pickable highlight and shows target.")]
@@ -89,11 +82,29 @@ namespace Spatio.Interact
         [Tooltip("Selects between normal free-hand grab and a posed HandGrabPose grab.")]
         [SerializeField] private GrabType grabType = GrabType.NormalGrab;
 
+        [Tooltip("Database of hand pose prefabs selectable when GrabType is GrabPose.")]
+        [SerializeField] private SpatioHandPoseDatabase handPoseDatabase;
+
+        [Tooltip("Selected pose index in HandPoseDatabase.")]
+        [SerializeField] private int selectedPoseIndex = -1;
+
         [Tooltip("Which hand (Left or Right) the pose applies to.")]
         [SerializeField] private GrabHandedness handSide = GrabHandedness.Right;
 
-        [Tooltip("Built-in hand pose preset applied when GrabType is GrabPose.")]
-        [SerializeField] private HandPosePreset handPosePreset = HandPosePreset.Default;
+        [Tooltip("Parent transform where selected pose prefabs are spawned (defaults to 'Grab Pos' child).")]
+        [SerializeField] private Transform grabPoseContainer;
+
+        [Tooltip("Currently spawned hand pose prefab instance inside Grab Pos.")]
+        [SerializeField] private GameObject spawnedPoseInstance;
+
+        [Tooltip("Universal hand pose type (Universal Grab or Universal Rotate).")]
+        [SerializeField] private UniversalPoseType poseType = UniversalPoseType.UniversalGrab;
+
+        [Tooltip("Automatically adapts finger curl to small, medium, or large object bounds.")]
+        [SerializeField] private bool objectAdaptation = true;
+
+        [Tooltip("True when the developer has manually customized joint settings so automatic presets do not overwrite them.")]
+        [SerializeField] private bool isCustomPoseOverride = false;
 
         [Tooltip("Controls when the target object and highlight become visible.")]
         [SerializeField] private HighlightLifecycleMode highlightLifecycle = HighlightLifecycleMode.ShowTargetOnGrab;
@@ -141,9 +152,6 @@ namespace Spatio.Interact
 
         [Tooltip("Snap animation duration in seconds.")]
         [SerializeField] private float snapDuration = 0f;
-
-        [Tooltip("Optional: Reparent this object under target's SnapTransform after placement.")]
-        [SerializeField] private bool reparentOnPlace = false;
 
         [Tooltip("Automatically activate pickability on Start.")]
         [SerializeField] private bool autoEnableOnStart = false;
@@ -223,8 +231,15 @@ namespace Spatio.Interact
         #region Properties
 
         public GrabType CurrentGrabType => grabType;
+        public SpatioHandPoseDatabase HandPoseDatabase { get => handPoseDatabase; set => handPoseDatabase = value; }
+        public int SelectedPoseIndex { get => selectedPoseIndex; set => selectedPoseIndex = value; }
+        public Transform GrabPoseContainer => GetOrCreateGrabPoseContainer();
+        public GameObject SpawnedPoseInstance { get => spawnedPoseInstance; set => spawnedPoseInstance = value; }
+        public UniversalPoseType PoseType => poseType;
         public GrabHandedness HandSide => handSide;
-        public HandPosePreset SelectedHandPosePreset => handPosePreset;
+        public bool ObjectAdaptation => objectAdaptation;
+        public bool IsCustomPoseOverride { get => isCustomPoseOverride; set => isCustomPoseOverride = value; }
+        public HandGrabPose GrabPose => grabPose;
         public PickableState CurrentState => currentState;
         public GrabPlaceTarget CurrentTarget => currentTarget;
         public List<GrabPlaceTarget> CandidateTargets => candidateTargets;
@@ -232,7 +247,6 @@ namespace Spatio.Interact
         public float SnapDistance { get => snapDistance; set => snapDistance = value; }
         public bool SmoothSnap { get => smoothSnap; set => smoothSnap = value; }
         public float SnapDuration { get => snapDuration; set => snapDuration = value; }
-        public bool ReparentOnPlace { get => reparentOnPlace; set => reparentOnPlace = value; }
         public bool UsePhysics { get => usePhysics; set => usePhysics = value; }
         public bool IsGrabbed => isCurrentlyGrabbed;
         public bool IsPlaced => currentState == PickableState.Placed;
@@ -350,7 +364,95 @@ namespace Spatio.Interact
             ApplyGrabPose();
         }
 
-        public void ApplyGrabPose()
+        public Transform GetOrCreateGrabPoseContainer()
+        {
+            if (grabPoseContainer == null)
+            {
+                Transform existing = transform.Find("Grab Pos") ?? transform.Find("HandGrabPose");
+                if (existing != null)
+                {
+                    grabPoseContainer = existing;
+                }
+                else
+                {
+                    GameObject containerGo = new GameObject("Grab Pos");
+                    containerGo.transform.SetParent(transform, false);
+                    grabPoseContainer = containerGo.transform;
+                }
+            }
+            return grabPoseContainer;
+        }
+
+        /// <summary>
+        /// Connects the given HandGrabPose (or spawnedPoseInstance's HandGrabPose) to this pickable's
+        /// Transform (RelativeTo) and all HandGrabInteractables.
+        /// </summary>
+        public void ConnectPoseToMetaScripts(HandGrabPose pose)
+        {
+            if (handGrabInteractables == null || handGrabInteractables.Count == 0)
+            {
+                handGrabInteractables = new List<HandGrabInteractable>(GetComponentsInChildren<HandGrabInteractable>(true));
+            }
+
+            grabPose = pose;
+            if (grabPose == null) return;
+
+            grabPose.gameObject.SetActive(true);
+            grabPose.enabled = true;
+            grabPose.InjectRelativeTo(transform);
+
+            var targetHandedness = handSide == GrabHandedness.Left
+                ? Oculus.Interaction.Input.Handedness.Left
+                : Oculus.Interaction.Input.Handedness.Right;
+
+            if (grabPose.HandPose != null)
+            {
+                grabPose.HandPose.Handedness = targetHandedness;
+            }
+
+            if (handGrabInteractables != null)
+            {
+                for (int i = 0; i < handGrabInteractables.Count; i++)
+                {
+                    var hg = handGrabInteractables[i];
+                    if (hg == null) continue;
+
+                    if (hg.HandGrabPoses == null)
+                    {
+                        hg.InjectOptionalHandGrabPoses(new List<HandGrabPose> { grabPose });
+                    }
+                    else
+                    {
+                        hg.HandGrabPoses.Clear();
+                        hg.HandGrabPoses.Add(grabPose);
+                    }
+                }
+            }
+        }
+
+        public void ClearSpawnedPose()
+        {
+            if (spawnedPoseInstance != null)
+            {
+                if (Application.isPlaying)
+                {
+                    Destroy(spawnedPoseInstance);
+                }
+                else
+                {
+                    DestroyImmediate(spawnedPoseInstance);
+                }
+                spawnedPoseInstance = null;
+            }
+        }
+
+        public void RestoreDefaultPosePreset()
+        {
+            isCustomPoseOverride = false;
+            ApplyGrabPose(true);
+        }
+
+        public void ApplyGrabPose(bool forceApplyPreset = false)
         {
             if (handGrabInteractables == null || handGrabInteractables.Count == 0)
             {
@@ -376,40 +478,14 @@ namespace Spatio.Interact
                 return;
             }
 
-            if (grabPose == null && handGrabInteractables.Count > 0 && handGrabInteractables[0] != null)
+            if (grabPose == null && spawnedPoseInstance != null)
             {
-                GameObject poseGo = new GameObject("HandGrabPose");
-                poseGo.transform.SetParent(handGrabInteractables[0].transform, false);
-                grabPose = poseGo.AddComponent<HandGrabPose>();
-                grabPose.InjectAllHandGrabPose(transform);
+                grabPose = spawnedPoseInstance.GetComponentInChildren<HandGrabPose>(true);
             }
 
             if (grabPose == null) return;
 
-            grabPose.gameObject.SetActive(true);
-            grabPose.enabled = true;
-
-            if (grabPose.HandPose != null)
-            {
-                grabPose.HandPose.Handedness = handSide == GrabHandedness.Left
-                    ? Oculus.Interaction.Input.Handedness.Left
-                    : Oculus.Interaction.Input.Handedness.Right;
-            }
-
-            for (int i = 0; i < handGrabInteractables.Count; i++)
-            {
-                var hg = handGrabInteractables[i];
-                if (hg == null) continue;
-
-                if (hg.HandGrabPoses == null)
-                {
-                    hg.InjectOptionalHandGrabPoses(new List<HandGrabPose> { grabPose });
-                }
-                else if (!hg.HandGrabPoses.Contains(grabPose))
-                {
-                    hg.HandGrabPoses.Add(grabPose);
-                }
-            }
+            ConnectPoseToMetaScripts(grabPose);
         }
 
         private void SubscribeGrabEvents()
@@ -742,6 +818,8 @@ namespace Spatio.Interact
         private bool IsNearTarget(GrabPlaceTarget target)
         {
             if (target == null) return false;
+            if (!target.CanAccept(this)) return false;
+            if (target.IsOccupied && target.PlacedObject != this) return false;
 
             float dist = Vector3.Distance(transform.position, target.SnapTransform.position);
             float effectiveRadius = Mathf.Max(snapDistance, target.SnapRadius);
@@ -835,11 +913,6 @@ namespace Spatio.Interact
                 case SnapMode.KeepReleaseTransform:
                     break;
             }
-
-            if (reparentOnPlace)
-            {
-                transform.SetParent(target.SnapTransform);
-            }
         }
 
         private IEnumerator AnimateSnapToTarget(GrabPlaceTarget target)
@@ -878,27 +951,41 @@ namespace Spatio.Interact
         {
             if (!autoToggleTargetObject) return;
 
-            GameObject targetGo = targetObject;
-            if (targetGo == null)
+            if (targetObject != null)
             {
-                GrabPlaceTarget targetToUse = specificTarget != null ? specificTarget : currentTarget;
-                if (targetToUse != null)
-                {
-                    targetGo = targetToUse.gameObject;
-                }
+                ToggleSingleTargetObject(targetObject, active);
+                return;
             }
 
-            if (targetGo != null)
+            if (specificTarget != null)
             {
-                // Safety: if this pickable object was reparented under the target object, unparent first
-                // to prevent deactivating the pickable object together with the target.
-                if (!active && transform.IsChildOf(targetGo.transform))
-                {
-                    transform.SetParent(targetGo.transform.parent);
-                }
-
-                targetGo.SetActive(active);
+                ToggleSingleTargetObject(specificTarget.gameObject, active);
+                return;
             }
+
+            if (candidateTargets != null && candidateTargets.Count > 0)
+            {
+                for (int i = 0; i < candidateTargets.Count; i++)
+                {
+                    var t = candidateTargets[i];
+                    if (t != null)
+                    {
+                        ToggleSingleTargetObject(t.gameObject, active);
+                    }
+                }
+                return;
+            }
+
+            if (currentTarget != null)
+            {
+                ToggleSingleTargetObject(currentTarget.gameObject, active);
+            }
+        }
+
+        private void ToggleSingleTargetObject(GameObject targetGo, bool active)
+        {
+            if (targetGo == null || targetGo == gameObject) return;
+            targetGo.SetActive(active);
         }
 
         /// <summary>
@@ -923,11 +1010,6 @@ namespace Spatio.Interact
             if (currentTarget != null && currentTarget.PlacedObject == this)
             {
                 currentTarget.NotifyRemoved();
-            }
-
-            if (reparentOnPlace && preGrabParent != null)
-            {
-                transform.SetParent(preGrabParent);
             }
 
             if (animate && gameObject.activeInHierarchy)

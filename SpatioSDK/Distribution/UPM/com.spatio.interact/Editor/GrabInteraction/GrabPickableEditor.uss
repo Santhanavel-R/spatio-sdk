@@ -1,17 +1,23 @@
-/* Spatio Grab Interaction — Compact White Glassy Theme */
+/* Spatio Interact — Native Monochrome Dark-Grey Inspector */
 
 .spatio-root {
     background-color: rgba(0, 0, 0, 0);
-    padding: 2px 0;
+    padding: 4px 2px;
 }
 
-/* Glassy Cards */
+/* Hide redundant [Header(...)] decorators inside custom cards */
+.spatio-root .unity-decorator-drawer-container,
+.spatio-root .unity-header-drawer__label {
+    display: none;
+}
+
+/* Monochrome Section Card */
 .spatio-card {
-    background-color: rgba(255, 255, 255, 0.045);
-    border-color: rgba(255, 255, 255, 0.12);
+    background-color: #303030;
+    border-color: #242424;
     border-width: 1px;
-    border-radius: 8px;
-    margin-bottom: 6px;
+    border-radius: 6px;
+    margin-bottom: 10px;
     overflow: hidden;
 }
 
@@ -19,56 +25,100 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 10px;
-    background-color: rgba(255, 255, 255, 0.035);
+    padding: 8px 11px;
+    background-color: #3B3B3B;
     border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.08);
+    border-bottom-color: #282828;
+}
+
+.spatio-card-header-left {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+}
+
+.spatio-section-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    opacity: 0.92;
 }
 
 .spatio-card-title {
-    color: #F2F4F8;
+    color: #E4E4E4;
     font-size: 12px;
     -unity-font-style: bold;
 }
 
+.spatio-card-subtitle {
+    color: #9A9A9A;
+    font-size: 11px;
+    margin-left: 4px;
+}
+
 .spatio-chevron {
-    color: rgba(255, 255, 255, 0.55);
+    color: #B4B4B4;
     font-size: 10px;
 }
 
 .spatio-card-body {
-    padding: 6px 10px;
+    padding: 8px 11px;
 }
 
-/* Field Spacing */
-.spatio-field {
-    margin-bottom: 2px;
+/* Property Row with Leading Monochrome Icon */
+.spatio-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 3px;
+    margin-bottom: 3px;
 }
 
-.spatio-subpanel {
-    background-color: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.09);
-    border-width: 1px;
-    border-radius: 6px;
-    padding: 6px 8px;
-    margin-top: 4px;
+.spatio-row--top {
+    align-items: flex-start;
 }
 
-.spatio-indent {
-    margin-left: 10px;
-    padding-left: 8px;
-    border-left-width: 1px;
-    border-left-color: rgba(255, 255, 255, 0.15);
-    margin-top: 2px;
-    margin-bottom: 2px;
+.spatio-row--top .spatio-prop-icon {
+    margin-top: 3px;
 }
 
-/* Slider Row */
+.spatio-prop-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.spatio-ref-field {
+    width: 100%;
+    margin-top: 3px;
+    margin-bottom: 3px;
+}
+
+.spatio-ref-field > .unity-base-field > .unity-base-field__label {
+    color: #D4D4D4;
+    min-width: 118px;
+    max-width: 118px;
+}
+
+.spatio-row-control {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.spatio-divider {
+    height: 1px;
+    background-color: #424242;
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+/* Slider + Numeric Field Alignment */
 .spatio-slider-row {
     flex-direction: row;
     align-items: center;
-    margin-top: 2px;
-    margin-bottom: 2px;
+    flex-grow: 1;
 }
 
 .spatio-slider-row .unity-slider {
@@ -77,53 +127,80 @@
 }
 
 .spatio-slider-value {
-    width: 50px;
+    width: 52px;
     flex-shrink: 0;
 }
 
-/* Compact Expandable Row */
-.spatio-compact-row {
-    background-color: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.09);
-    border-width: 1px;
-    border-radius: 6px;
-    padding: 4px 8px;
-    margin-top: 4px;
+/* Consistent Label Width ONLY for direct single-row fields (never ListView size fields) */
+.spatio-row-control > .unity-base-field > .unity-base-field__label,
+.spatio-slider-row > .unity-slider > .unity-base-field__label {
+    color: #D4D4D4;
+    min-width: 106px;
+    max-width: 106px;
 }
 
-/* Glassy Buttons */
+/* Ensure ListView header/size field never overlaps label */
+.spatio-root .unity-list-view__header {
+    align-items: center;
+}
+
+.spatio-root .unity-list-view__size-field {
+    min-width: 48px;
+    max-width: 60px;
+    margin-left: 8px;
+}
+
+.spatio-root .unity-list-view__size-field > .unity-base-field__label {
+    display: none;
+}
+
+/* Side-by-Side Monochrome Buttons */
+.spatio-button-bar {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
 .spatio-btn {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.18);
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    height: 26px;
+    background-color: #444444;
+    border-color: #585858;
     border-width: 1px;
-    border-radius: 6px;
-    color: #F2F4F8;
-    height: 24px;
-    margin-top: 2px;
+    border-radius: 5px;
+    color: #E4E4E4;
+    margin-right: 8px;
+}
+
+.spatio-btn--last {
+    margin-right: 0;
 }
 
 .spatio-btn:hover {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: #4F4F4F;
+}
+
+.spatio-btn-icon {
+    width: 15px;
+    height: 15px;
+    margin-right: 6px;
+    opacity: 0.92;
 }
 
 .spatio-play-bar {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
-.spatio-play-btn {
-    flex-grow: 1;
-    margin-right: 4px;
-}
-
-.spatio-play-btn--last {
-    margin-right: 0;
-}
-
-.spatio-root .unity-base-field__label {
-    color: rgba(255, 255, 255, 0.82);
-    min-width: 120px;
+.spatio-muted-note {
+    color: #9A9A9A;
+    font-size: 11px;
+    margin-top: 4px;
+    margin-bottom: 4px;
 }
 
 .spatio-hidden {

@@ -78,10 +78,16 @@ namespace Spatio.Interact
 #endif
 
             if (placementTrigger == null)
-                placementTrigger = GetComponent<Collider>();
+                placementTrigger = GetComponentInChildren<Collider>(true);
 
             SetHighlight(false);
             SetGhostPreview(false);
+        }
+
+        private void OnValidate()
+        {
+            if (placementTrigger == null)
+                placementTrigger = GetComponentInChildren<Collider>(true);
         }
 
         #endregion

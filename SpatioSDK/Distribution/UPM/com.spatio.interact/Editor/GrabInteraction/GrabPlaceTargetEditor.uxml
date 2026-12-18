@@ -1,0 +1,52 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement name="spatio-root" class="spatio-root">
+
+        <!-- Section 1: Snap Settings -->
+        <ui:VisualElement name="card-snap" class="spatio-card">
+            <ui:VisualElement name="header-snap" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-snap" class="spatio-section-icon" />
+                    <ui:Label text="Snap Settings" class="spatio-card-title" />
+                </ui:VisualElement>
+                <ui:Label name="chevron-snap" text="v" class="spatio-chevron" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body-snap" class="spatio-card-body">
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-radius" class="spatio-prop-icon" />
+                    <ui:VisualElement class="spatio-slider-row">
+                        <ui:Slider name="slider-snap-radius" label="Radius" low-value="0.05" high-value="2.0" />
+                        <uie:FloatField name="field-snap-radius" class="spatio-slider-value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Section 2: References (Read-Only) -->
+        <ui:VisualElement name="card-refs" class="spatio-card">
+            <ui:VisualElement name="header-refs" class="spatio-card-header">
+                <ui:VisualElement class="spatio-card-header-left">
+                    <ui:Image name="icon-section-refs" class="spatio-section-icon" />
+                    <ui:Label text="References" class="spatio-card-title" />
+                    <ui:Label text="(Read-Only)" class="spatio-card-subtitle" />
+                </ui:VisualElement>
+                <ui:Label name="chevron-refs" text=">" class="spatio-chevron" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body-refs" class="spatio-card-body spatio-hidden">
+                <ui:Label name="label-occupied-status" text="Occupied: No" class="spatio-muted-note" />
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-snap-point" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-snap-point" label="Snap Point" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-collider" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-placement-trigger" label="Collider" class="spatio-row-control" />
+                </ui:VisualElement>
+                <ui:VisualElement class="spatio-row">
+                    <ui:Image name="icon-pickable" class="spatio-prop-icon" />
+                    <uie:PropertyField name="prop-specific-pickable" label="Pickable" class="spatio-row-control" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>
