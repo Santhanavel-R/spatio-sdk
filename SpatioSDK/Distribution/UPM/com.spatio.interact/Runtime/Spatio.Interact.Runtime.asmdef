@@ -1,7 +1,10 @@
 {
   "name": "Spatio.Interact.Runtime",
   "rootNamespace": "Spatio.Interact",
-  "references": [],
+  "references": [
+    "Oculus.Interaction",
+    "Unity.TextMeshPro"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
