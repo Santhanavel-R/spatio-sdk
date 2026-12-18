@@ -47,6 +47,20 @@ namespace Spatio.Interact
             GrabPose
         }
 
+        public enum GrabHandedness
+        {
+            Left,
+            Right
+        }
+
+        public enum HandPosePreset
+        {
+            Default,
+            Pinch,
+            PowerGrab,
+            CylinderGrab
+        }
+
         public enum HighlightLifecycleMode
         {
             [Tooltip("Keeps target hidden until the pickable is grabbed, then hides pickable highlight and shows target.")]
@@ -74,6 +88,12 @@ namespace Spatio.Interact
 
         [Tooltip("Selects between normal free-hand grab and a posed HandGrabPose grab.")]
         [SerializeField] private GrabType grabType = GrabType.NormalGrab;
+
+        [Tooltip("Which hand (Left or Right) the pose applies to.")]
+        [SerializeField] private GrabHandedness handSide = GrabHandedness.Right;
+
+        [Tooltip("Built-in hand pose preset applied when GrabType is GrabPose.")]
+        [SerializeField] private HandPosePreset handPosePreset = HandPosePreset.Default;
 
         [Tooltip("Controls when the target object and highlight become visible.")]
         [SerializeField] private HighlightLifecycleMode highlightLifecycle = HighlightLifecycleMode.ShowTargetOnGrab;
@@ -202,6 +222,9 @@ namespace Spatio.Interact
 
         #region Properties
 
+        public GrabType CurrentGrabType => grabType;
+        public GrabHandedness HandSide => handSide;
+        public HandPosePreset SelectedHandPosePreset => handPosePreset;
         public PickableState CurrentState => currentState;
         public GrabPlaceTarget CurrentTarget => currentTarget;
         public List<GrabPlaceTarget> CandidateTargets => candidateTargets;
@@ -365,6 +388,13 @@ namespace Spatio.Interact
 
             grabPose.gameObject.SetActive(true);
             grabPose.enabled = true;
+
+            if (grabPose.HandPose != null)
+            {
+                grabPose.HandPose.Handedness = handSide == GrabHandedness.Left
+                    ? Oculus.Interaction.Input.Handedness.Left
+                    : Oculus.Interaction.Input.Handedness.Right;
+            }
 
             for (int i = 0; i < handGrabInteractables.Count; i++)
             {

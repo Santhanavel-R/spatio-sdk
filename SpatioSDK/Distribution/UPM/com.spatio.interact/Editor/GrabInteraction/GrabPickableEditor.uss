@@ -1,208 +1,66 @@
-/* Spatio Grab Interaction — UI Toolkit Dark Theme */
+/* Spatio Grab Interaction — Compact White Glassy Theme */
 
 .spatio-root {
-    background-color: #151923;
-    padding: 8px;
-    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0);
+    padding: 2px 0;
 }
 
-/* Header Card */
-.spatio-header {
-    background-color: #1D2433;
-    border-color: #343E53;
-    border-width: 1px;
-    border-left-width: 4px;
-    border-left-color: #9255F5;
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.spatio-header-left {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 1;
-    flex-grow: 1;
-}
-
-.spatio-icon-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    background-color: #252D40;
-    border-width: 1px;
-    border-color: #9255F5;
-    align-items: center;
-    justify-content: center;
-    margin-right: 10px;
-    flex-shrink: 0;
-}
-
-.spatio-icon-text {
-    color: #9255F5;
-    font-size: 16px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
-.spatio-title-block {
-    flex-shrink: 1;
-    flex-grow: 1;
-}
-
-.spatio-title {
-    color: #F4F5FA;
-    font-size: 14px;
-    -unity-font-style: bold;
-    margin-bottom: 2px;
-}
-
-.spatio-subtitle {
-    color: #A7B0C2;
-    font-size: 11px;
-    white-space: normal;
-}
-
-.spatio-status-pill {
-    flex-direction: row;
-    align-items: center;
-    background-color: #252D40;
-    border-radius: 12px;
-    border-width: 1px;
-    border-color: #20B879;
-    padding: 3px 8px;
-    margin-left: 8px;
-    flex-shrink: 0;
-}
-
-.spatio-status-pill--disabled {
-    border-color: #555E70;
-}
-
-.spatio-status-label {
-    color: #20B879;
-    font-size: 11px;
-    -unity-font-style: bold;
-    margin-right: 4px;
-}
-
-.spatio-status-label--disabled {
-    color: #A7B0C2;
-}
-
-/* Section Cards */
+/* Glassy Cards */
 .spatio-card {
-    background-color: #1D2433;
-    border-color: #343E53;
+    background-color: rgba(255, 255, 255, 0.045);
+    border-color: rgba(255, 255, 255, 0.12);
     border-width: 1px;
     border-radius: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     overflow: hidden;
-}
-
-.spatio-card--purple {
-    border-top-width: 2px;
-    border-top-color: #9255F5;
-}
-
-.spatio-card--blue {
-    border-top-width: 2px;
-    border-top-color: #368BFF;
-}
-
-.spatio-card--teal {
-    border-top-width: 2px;
-    border-top-color: #19B9C4;
 }
 
 .spatio-card-header {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
-    background-color: #22293B;
+    padding: 6px 10px;
+    background-color: rgba(255, 255, 255, 0.035);
     border-bottom-width: 1px;
-    border-bottom-color: #2C3549;
-}
-
-.spatio-card-header-left {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 1;
-    flex-grow: 1;
-}
-
-.spatio-card-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background-color: #252D40;
-    align-items: center;
-    justify-content: center;
-    margin-right: 8px;
-    flex-shrink: 0;
-}
-
-.spatio-card-badge--purple { border-width: 1px; border-color: #9255F5; }
-.spatio-card-badge--blue   { border-width: 1px; border-color: #368BFF; }
-.spatio-card-badge--teal   { border-width: 1px; border-color: #19B9C4; }
-
-.spatio-card-badge-text {
-    color: #F4F5FA;
-    font-size: 11px;
-    -unity-font-style: bold;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
 .spatio-card-title {
-    color: #F4F5FA;
+    color: #F2F4F8;
     font-size: 12px;
     -unity-font-style: bold;
 }
 
-.spatio-card-desc {
-    color: #A7B0C2;
-    font-size: 10px;
-    white-space: normal;
-}
-
 .spatio-chevron {
-    color: #A7B0C2;
-    font-size: 11px;
-    margin-left: 8px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 10px;
 }
 
 .spatio-card-body {
-    padding: 10px 12px;
+    padding: 6px 10px;
 }
 
-/* Inner Sub-Panel */
+/* Field Spacing */
+.spatio-field {
+    margin-bottom: 2px;
+}
+
 .spatio-subpanel {
-    background-color: #252D40;
-    border-color: #343E53;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.09);
     border-width: 1px;
     border-radius: 6px;
-    padding: 8px 10px;
-    margin-top: 6px;
-    margin-bottom: 4px;
-}
-
-.spatio-hint {
-    color: #A7B0C2;
-    font-size: 10px;
-    margin-top: 2px;
-    margin-bottom: 6px;
-    margin-left: 2px;
-    white-space: normal;
+    padding: 6px 8px;
+    margin-top: 4px;
 }
 
 .spatio-indent {
-    margin-left: 14px;
+    margin-left: 10px;
     padding-left: 8px;
-    border-left-width: 2px;
-    border-left-color: #343E53;
+    border-left-width: 1px;
+    border-left-color: rgba(255, 255, 255, 0.15);
+    margin-top: 2px;
+    margin-bottom: 2px;
 }
 
 /* Slider Row */
@@ -210,7 +68,7 @@
     flex-direction: row;
     align-items: center;
     margin-top: 2px;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
 
 .spatio-slider-row .unity-slider {
@@ -219,40 +77,39 @@
 }
 
 .spatio-slider-value {
-    width: 52px;
+    width: 50px;
     flex-shrink: 0;
 }
 
 /* Compact Expandable Row */
 .spatio-compact-row {
-    background-color: #252D40;
-    border-color: #343E53;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.09);
     border-width: 1px;
     border-radius: 6px;
     padding: 4px 8px;
-    margin-top: 6px;
+    margin-top: 4px;
 }
 
-/* Buttons */
+/* Glassy Buttons */
 .spatio-btn {
-    background-color: #252D40;
-    border-color: #9255F5;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
     border-width: 1px;
-    border-radius: 5px;
-    color: #F4F5FA;
-    height: 26px;
-    margin-top: 4px;
-    -unity-font-style: bold;
+    border-radius: 6px;
+    color: #F2F4F8;
+    height: 24px;
+    margin-top: 2px;
 }
 
 .spatio-btn:hover {
-    background-color: #2F3952;
+    background-color: rgba(255, 255, 255, 0.15);
 }
 
 .spatio-play-bar {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .spatio-play-btn {
@@ -264,10 +121,9 @@
     margin-right: 0;
 }
 
-/* Field label readability */
 .spatio-root .unity-base-field__label {
-    color: #D7DCE8;
-    min-width: 125px;
+    color: rgba(255, 255, 255, 0.82);
+    min-width: 120px;
 }
 
 .spatio-hidden {
