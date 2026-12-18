@@ -1,0 +1,13 @@
+{
+  "name": "com.spatio.interact",
+  "version": "0.1.0",
+  "displayName": "Spatio Interact",
+  "description": "Independent interaction SDK for Unity with extensible framework-independent interfaces and optional XR adapters.",
+  "unity": "6000.0",
+  "author": {
+    "name": "Spatio"
+  },
+  "dependencies": {
+    "com.spatio.core": "0.1.0"
+  }
+}

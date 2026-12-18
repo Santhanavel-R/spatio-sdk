@@ -1,0 +1,20 @@
+{
+  "name": "Spatio.UI.Editor",
+  "rootNamespace": "Spatio.UI.Editor",
+  "references": [
+    "Spatio.Core.Runtime",
+    "Spatio.Core.Editor",
+    "Spatio.UI.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Spatio.Interact.Editor",
+  "rootNamespace": "Spatio.Interact.Editor",
+  "references": [
+    "Spatio.Core.Runtime",
+    "Spatio.Core.Editor",
+    "Spatio.Interact.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Spatio.UI.Runtime",
+  "rootNamespace": "Spatio.UI",
+  "references": [
+    "Spatio.Core.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
