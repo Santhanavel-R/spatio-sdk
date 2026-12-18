@@ -1,7 +1,5 @@
 {
   "dependencies": {
-    "com.spatio.complete": "file:../SpatioSDK/Distribution/UPM/com.spatio.complete",
-    "com.spatio.core": "file:../SpatioSDK/Distribution/UPM/com.spatio.core",
     "com.spatio.interact": "file:../SpatioSDK/Distribution/UPM/com.spatio.interact",
     "com.spatio.ui": "file:../SpatioSDK/Distribution/UPM/com.spatio.ui",
     "com.meta.xr.sdk.all": "210.0.0",

@@ -2,8 +2,6 @@
   "name": "Spatio.Interact.Editor",
   "rootNamespace": "Spatio.Interact.Editor",
   "references": [
-    "Spatio.Core.Runtime",
-    "Spatio.Core.Editor",
     "Spatio.Interact.Runtime"
   ],
   "includePlatforms": [

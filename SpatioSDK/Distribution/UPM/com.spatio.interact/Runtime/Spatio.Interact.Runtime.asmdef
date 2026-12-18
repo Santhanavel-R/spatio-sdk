@@ -1,9 +1,7 @@
 {
   "name": "Spatio.Interact.Runtime",
   "rootNamespace": "Spatio.Interact",
-  "references": [
-    "Spatio.Core.Runtime"
-  ],
+  "references": [],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

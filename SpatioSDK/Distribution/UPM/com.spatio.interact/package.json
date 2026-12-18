@@ -7,7 +7,5 @@
   "author": {
     "name": "Spatio"
   },
-  "dependencies": {
-    "com.spatio.core": "0.1.0"
-  }
+  "dependencies": {}
 }

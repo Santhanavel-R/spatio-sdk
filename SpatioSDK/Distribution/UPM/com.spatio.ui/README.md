@@ -11,4 +11,4 @@ Independent UI SDK for Unity (`Unity 6000.0+`).
 
 ## Dependencies
 
-- `com.spatio.core` (`0.1.0`)
+None (standalone package).
