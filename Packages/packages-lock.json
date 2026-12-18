@@ -97,36 +97,17 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
-    "com.spatio.complete": {
-      "version": "file:../SpatioSDK/Distribution/UPM/com.spatio.complete",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.spatio.interact": "0.1.0",
-        "com.spatio.ui": "0.1.0"
-      }
-    },
-    "com.spatio.core": {
-      "version": "file:../SpatioSDK/Distribution/UPM/com.spatio.core",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {}
-    },
     "com.spatio.interact": {
       "version": "file:../SpatioSDK/Distribution/UPM/com.spatio.interact",
       "depth": 0,
       "source": "local",
-      "dependencies": {
-        "com.spatio.core": "0.1.0"
-      }
+      "dependencies": {}
     },
     "com.spatio.ui": {
       "version": "file:../SpatioSDK/Distribution/UPM/com.spatio.ui",
       "depth": 0,
       "source": "local",
-      "dependencies": {
-        "com.spatio.core": "0.1.0"
-      }
+      "dependencies": {}
     },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
