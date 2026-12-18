@@ -6,7 +6,7 @@ namespace Spatio.Interact
     /// Matches the rotation of a target transform along selected/changeable axes.
     /// Supports local and world space, custom offsets, smoothing, and runtime modification of parameters.
     /// </summary>
-    [AddComponentMenu("VR Interaction/VR Rotation Matcher")]
+    [AddComponentMenu("Spatio/Interact/Grab Rotation Matcher")]
     public class GrabRotationMatcher : MonoBehaviour
     {
         public enum RotationAxis

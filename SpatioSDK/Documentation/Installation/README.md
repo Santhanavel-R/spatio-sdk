@@ -10,6 +10,7 @@ Developers install Spatio SDK packages directly in Unity using **Window > Packag
 
 | Product | Package ID | Git Installation URL |
 | :--- | :--- | :--- |
+| **Spatio Highlight** | `com.spatio.highlight` | `https://github.com/Santhanavel-R/spatio-sdk.git?path=/SpatioSDK/Distribution/UPM/com.spatio.highlight` |
 | **Spatio Interact** | `com.spatio.interact` | `https://github.com/Santhanavel-R/spatio-sdk.git?path=/SpatioSDK/Distribution/UPM/com.spatio.interact` |
 | **Spatio UI** | `com.spatio.ui` | `https://github.com/Santhanavel-R/spatio-sdk.git?path=/SpatioSDK/Distribution/UPM/com.spatio.ui` |
 
@@ -26,6 +27,7 @@ Both `com.spatio.interact` and `com.spatio.ui` are standalone packages with no d
 ```json
 {
   "dependencies": {
+    "com.spatio.highlight": "https://github.com/Santhanavel-R/spatio-sdk.git?path=/SpatioSDK/Distribution/UPM/com.spatio.highlight",
     "com.spatio.interact": "https://github.com/Santhanavel-R/spatio-sdk.git?path=/SpatioSDK/Distribution/UPM/com.spatio.interact",
     "com.spatio.ui": "https://github.com/Santhanavel-R/spatio-sdk.git?path=/SpatioSDK/Distribution/UPM/com.spatio.ui"
   }

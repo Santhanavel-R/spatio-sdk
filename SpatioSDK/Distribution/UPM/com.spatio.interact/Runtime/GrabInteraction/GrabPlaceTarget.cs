@@ -12,7 +12,7 @@ namespace Spatio.Interact
     /// Manages highlight state, snap positioning, and placement events.
     /// Supports multiple targets for a single pickable object.
     /// </summary>
-    [AddComponentMenu("VR Interaction/VR Place Target")]
+    [AddComponentMenu("Spatio/Interact/Grab Place Target")]
     public class GrabPlaceTarget : MonoBehaviour
     {
         #region Inspector Fields
@@ -74,7 +74,7 @@ namespace Spatio.Interact
 
 #if HIGHLIGHT_PLUS
             if (highlightEffect == null)
-                highlightEffect = GetComponent<HighlightEffect>();
+                highlightEffect = GetComponentInChildren<HighlightEffect>(true);
 #endif
 
             if (placementTrigger == null)
@@ -101,7 +101,7 @@ namespace Spatio.Interact
             bool visualsEnabled = !suppressHighlightVisuals;
 #if HIGHLIGHT_PLUS
             if (highlightEffect == null)
-                highlightEffect = GetComponent<HighlightEffect>();
+                highlightEffect = GetComponentInChildren<HighlightEffect>(true);
 
             if (highlightEffect != null)
             {

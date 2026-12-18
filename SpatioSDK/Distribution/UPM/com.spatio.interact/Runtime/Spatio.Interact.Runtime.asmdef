@@ -3,7 +3,8 @@
   "rootNamespace": "Spatio.Interact",
   "references": [
     "Oculus.Interaction",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "HighlightPlus.Runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
@@ -12,6 +13,12 @@
   "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [],
-  "versionDefines": [],
+  "versionDefines": [
+    {
+      "name": "com.spatio.highlight",
+      "expression": "0.1.0",
+      "define": "HIGHLIGHT_PLUS"
+    }
+  ],
   "noEngineReferences": false
 }

@@ -5,6 +5,7 @@ This directory is the centralized workspace for developing and distributing the 
 ## Directory Structure
 
 - `Distribution/UPM/` — Single source of truth for all distributable UPM packages:
+  - `com.spatio.highlight` (**Spatio Highlight**)
   - `com.spatio.interact` (**Spatio Interact**)
   - `com.spatio.ui` (**Spatio UI**)
 - `Documentation/` — Workspace-level documentation:
@@ -18,6 +19,7 @@ Both packages are completely independent with no cross-package dependencies:
 
 ```text
 SpatioSDK/Distribution/UPM/
+├── com.spatio.highlight
 ├── com.spatio.interact
 └── com.spatio.ui
 ```

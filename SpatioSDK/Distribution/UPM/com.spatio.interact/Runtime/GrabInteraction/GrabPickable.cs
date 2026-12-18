@@ -22,7 +22,7 @@ namespace Spatio.Interact
     /// Pickable object script supporting Meta Quest Interaction SDK (Grabbable / HandGrabInteractable).
     /// Manages highlights, grab lifecycle, runtime target switching, and snapping to multiple GrabPlaceTargets.
     /// </summary>
-    [AddComponentMenu("VR Interaction/VR Pickable")]
+    [AddComponentMenu("Spatio/Interact/Grab Pickable")]
     [RequireComponent(typeof(Rigidbody))]
     public class GrabPickable : MonoBehaviour, IVerifiableInteractable
     {
@@ -36,6 +36,24 @@ namespace Spatio.Interact
 
             [Tooltip("Leaves the object exactly where released, without snapping transform.")]
             KeepReleaseTransform
+        }
+
+        public enum GrabType
+        {
+            [Tooltip("Free-hand grab without a fixed hand pose.")]
+            NormalGrab,
+
+            [Tooltip("Uses a HandGrabPose on the pickable to position and pose the hand on grab.")]
+            GrabPose
+        }
+
+        public enum HighlightLifecycleMode
+        {
+            [Tooltip("Keeps target hidden until the pickable is grabbed, then hides pickable highlight and shows target.")]
+            ShowTargetOnGrab,
+
+            [Tooltip("Shows both pickable and target highlights on StartInteraction until the pickable reaches the target.")]
+            AlwaysShowTarget
         }
 
         #region Inspector Fields
@@ -53,6 +71,15 @@ namespace Spatio.Interact
 
         [Tooltip("Snap mode when placed on a target.")]
         [SerializeField] private SnapMode snapMode = SnapMode.SnapToSnapPoint;
+
+        [Tooltip("Selects between normal free-hand grab and a posed HandGrabPose grab.")]
+        [SerializeField] private GrabType grabType = GrabType.NormalGrab;
+
+        [Tooltip("Controls when the target object and highlight become visible.")]
+        [SerializeField] private HighlightLifecycleMode highlightLifecycle = HighlightLifecycleMode.ShowTargetOnGrab;
+
+        [Tooltip("HandGrabPose reference used when GrabType is set to GrabPose.")]
+        [SerializeField] private HandGrabPose grabPose;
 
         [Header("Target Object Activation")]
         [Tooltip("Optional explicit target GameObject to turn on/off. If left empty, currentTarget.gameObject is used automatically.")]
@@ -163,6 +190,7 @@ namespace Spatio.Interact
         private bool isCurrentlyGrabbed = false;
         private Coroutine snapCoroutine = null;
         private Coroutine restoreCoroutine = null;
+        private GrabPlaceTarget lastHighlightedCandidateTarget = null;
 
         // Pre-grab state restoration for evaluation mode
         private Vector3 preGrabPosition;
@@ -193,7 +221,7 @@ namespace Spatio.Interact
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
-            colliders = GetComponentsInChildren<Collider>();
+            colliders = GetComponentsInChildren<Collider>(true);
 
             preGrabPosition = transform.position;
             preGrabRotation = transform.rotation;
@@ -206,11 +234,12 @@ namespace Spatio.Interact
         {
             if (autoEnableOnStart)
             {
-                ActivatePick();
+                StartInteraction();
             }
             else if (currentState == PickableState.Disabled)
             {
                 SetMetaScriptsEnabled(false);
+                SetCollidersEnabled(false);
                 SetHighlight(false);
 
                 if (turnOffTargetOnStart)
@@ -253,6 +282,9 @@ namespace Spatio.Interact
                 currentTarget = nearest;
             }
 
+            if (nearest == lastHighlightedCandidateTarget) return;
+            lastHighlightedCandidateTarget = nearest;
+
             for (int i = 0; i < candidateTargets.Count; i++)
             {
                 var t = candidateTargets[i];
@@ -271,7 +303,7 @@ namespace Spatio.Interact
         {
 #if HIGHLIGHT_PLUS
             if (highlightEffect == null)
-                highlightEffect = GetComponent<HighlightEffect>();
+                highlightEffect = GetComponentInChildren<HighlightEffect>(true);
 #endif
 
             if (grabbable == null)
@@ -285,6 +317,68 @@ namespace Spatio.Interact
             if (grabInteractables == null || grabInteractables.Count == 0)
             {
                 grabInteractables = new List<GrabInteractable>(GetComponentsInChildren<GrabInteractable>(true));
+            }
+
+            if (grabPose == null)
+            {
+                grabPose = GetComponentInChildren<HandGrabPose>(true);
+            }
+
+            ApplyGrabPose();
+        }
+
+        public void ApplyGrabPose()
+        {
+            if (handGrabInteractables == null || handGrabInteractables.Count == 0)
+            {
+                handGrabInteractables = new List<HandGrabInteractable>(GetComponentsInChildren<HandGrabInteractable>(true));
+            }
+            if (handGrabInteractables == null) return;
+
+            if (grabType == GrabType.NormalGrab)
+            {
+                if (grabPose != null)
+                {
+                    grabPose.enabled = false;
+                }
+
+                for (int i = 0; i < handGrabInteractables.Count; i++)
+                {
+                    var hg = handGrabInteractables[i];
+                    if (hg != null && hg.HandGrabPoses != null)
+                    {
+                        hg.HandGrabPoses.Clear();
+                    }
+                }
+                return;
+            }
+
+            if (grabPose == null && handGrabInteractables.Count > 0 && handGrabInteractables[0] != null)
+            {
+                GameObject poseGo = new GameObject("HandGrabPose");
+                poseGo.transform.SetParent(handGrabInteractables[0].transform, false);
+                grabPose = poseGo.AddComponent<HandGrabPose>();
+                grabPose.InjectAllHandGrabPose(transform);
+            }
+
+            if (grabPose == null) return;
+
+            grabPose.gameObject.SetActive(true);
+            grabPose.enabled = true;
+
+            for (int i = 0; i < handGrabInteractables.Count; i++)
+            {
+                var hg = handGrabInteractables[i];
+                if (hg == null) continue;
+
+                if (hg.HandGrabPoses == null)
+                {
+                    hg.InjectOptionalHandGrabPoses(new List<HandGrabPose> { grabPose });
+                }
+                else if (!hg.HandGrabPoses.Contains(grabPose))
+                {
+                    hg.HandGrabPoses.Add(grabPose);
+                }
             }
         }
 
@@ -309,10 +403,11 @@ namespace Spatio.Interact
         #region Public API
 
         /// <summary>
-        /// Activates the pick process: turns ON Meta grab scripts and turns ON this object's highlight.
+        /// Starts the pick-and-place interaction: enables colliders and grab scripts, turns ON pickable highlight,
+        /// and keeps the target object hidden until grab begins.
         /// </summary>
-        [ContextMenu("Activate Pick")]
-        public void ActivatePick()
+        [ContextMenu("Start Interaction")]
+        public void StartInteraction()
         {
             if (snapCoroutine != null)
             {
@@ -322,8 +417,10 @@ namespace Spatio.Interact
 
             currentState = PickableState.ReadyToPick;
             isCurrentlyGrabbed = false;
+            lastHighlightedCandidateTarget = null;
 
-            // Enable Meta Interaction components
+            // Enable Colliders and Meta Interaction components
+            SetCollidersEnabled(true);
             SetMetaScriptsEnabled(true);
 
             if (rb != null)
@@ -335,24 +432,25 @@ namespace Spatio.Interact
             // Turn ON Pick object highlight
             SetHighlight(true);
 
-            // Turn OFF Target highlights
-            if (candidateTargets != null && candidateTargets.Count > 0)
+            if (highlightLifecycle == HighlightLifecycleMode.AlwaysShowTarget)
             {
-                foreach (var t in candidateTargets)
-                {
-                    if (t != null) t.SetHighlight(false);
-                }
+                SetTargetObjectActive(true);
+                SetTargetHighlights(true);
             }
-            else if (currentTarget != null)
+            else
             {
-                currentTarget.SetHighlight(false);
+                // Keep Target highlights and Target GameObject OFF until grab begins
+                SetTargetHighlights(false);
+                SetTargetObjectActive(false);
             }
-
-            // Turn ON Target GameObject
-            SetTargetObjectActive(true);
 
             OnPickActivated?.Invoke();
         }
+
+        /// <summary>
+        /// Alias for StartInteraction().
+        /// </summary>
+        public void ActivatePick() => StartInteraction();
 
         /// <summary>
         /// Dynamically changes the active target at runtime.
@@ -477,22 +575,12 @@ namespace Spatio.Interact
 
             currentState = PickableState.Disabled;
             isCurrentlyGrabbed = false;
+            lastHighlightedCandidateTarget = null;
 
             SetMetaScriptsEnabled(false);
+            SetCollidersEnabled(false);
             SetHighlight(false);
-
-            if (candidateTargets != null && candidateTargets.Count > 0)
-            {
-                foreach (var t in candidateTargets)
-                {
-                    if (t != null) t.SetHighlight(false);
-                }
-            }
-            else if (currentTarget != null)
-            {
-                currentTarget.SetHighlight(false);
-            }
-
+            SetTargetHighlights(false);
             SetTargetObjectActive(false);
         }
 
@@ -558,21 +646,9 @@ namespace Spatio.Interact
             // Turn OFF Pick object highlight
             SetHighlight(false);
 
-            // Turn ON Target object highlight(s)
-            if (candidateTargets != null && candidateTargets.Count > 0)
-            {
-                foreach (var target in candidateTargets)
-                {
-                    if (target != null && (!target.IsOccupied || target.PlacedObject == this) && target.CanAccept(this))
-                    {
-                        target.SetHighlight(true);
-                    }
-                }
-            }
-            else if (currentTarget != null)
-            {
-                currentTarget.SetHighlight(true);
-            }
+            // Turn ON Target GameObject and Target highlight(s)
+            SetTargetObjectActive(true);
+            SetTargetHighlights(true);
 
             OnGrabbed?.Invoke();
         }
@@ -616,17 +692,17 @@ namespace Spatio.Interact
                 // Turn ON Pick object highlight
                 SetHighlight(true);
 
-                // Turn OFF Target highlights
-                if (candidateTargets != null && candidateTargets.Count > 0)
+                lastHighlightedCandidateTarget = null;
+                if (highlightLifecycle == HighlightLifecycleMode.ShowTargetOnGrab)
                 {
-                    foreach (var t in candidateTargets)
-                    {
-                        if (t != null) t.SetHighlight(false);
-                    }
+                    // Turn OFF Target highlights and Target GameObject so it does not affect other objects
+                    SetTargetHighlights(false);
+                    SetTargetObjectActive(false);
                 }
-                else if (currentTarget != null)
+                else
                 {
-                    currentTarget.SetHighlight(false);
+                    SetTargetObjectActive(true);
+                    SetTargetHighlights(true);
                 }
 
                 OnDropped?.Invoke();
@@ -675,20 +751,11 @@ namespace Spatio.Interact
             }
 
             // 2. Turn OFF all highlights
+            lastHighlightedCandidateTarget = null;
             SetHighlight(false);
-            if (candidateTargets != null && candidateTargets.Count > 0)
-            {
-                foreach (var t in candidateTargets)
-                {
-                    if (t != null) t.SetHighlight(false);
-                }
-            }
-            else if (target != null)
-            {
-                target.SetHighlight(false);
-            }
+            SetTargetHighlights(false, target);
 
-            // 3. Snap Position & Rotation
+            // 3. Snap Position & Rotation, then disable colliders and target object
             if (smoothSnap && gameObject.activeInHierarchy && snapMode == SnapMode.SnapToSnapPoint)
             {
                 if (snapCoroutine != null) StopCoroutine(snapCoroutine);
@@ -697,6 +764,7 @@ namespace Spatio.Interact
             else
             {
                 ApplyDirectSnap(target);
+                SetCollidersEnabled(false);
                 SetTargetObjectActive(false, target);
             }
 
@@ -768,7 +836,8 @@ namespace Spatio.Interact
             ApplyDirectSnap(target);
             snapCoroutine = null;
 
-            // Snap animation complete: Turn OFF the target GameObject
+            // Snap animation complete: disable colliders and turn OFF the target GameObject
+            SetCollidersEnabled(false);
             SetTargetObjectActive(false, target);
         }
 
@@ -943,38 +1012,57 @@ namespace Spatio.Interact
             }
         }
 
+        private void SetCollidersEnabled(bool enable)
+        {
+            if (colliders == null || colliders.Length == 0)
+            {
+                colliders = GetComponentsInChildren<Collider>(true);
+            }
+
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (colliders[i] != null)
+                {
+                    colliders[i].enabled = enable;
+                }
+            }
+        }
+
+        private void SetTargetHighlights(bool enable, GrabPlaceTarget fallbackTarget = null)
+        {
+            if (candidateTargets != null && candidateTargets.Count > 0)
+            {
+                for (int i = 0; i < candidateTargets.Count; i++)
+                {
+                    var t = candidateTargets[i];
+                    if (t == null) continue;
+
+                    bool shouldHighlight = enable && (!t.IsOccupied || t.PlacedObject == this) && t.CanAccept(this);
+                    t.SetHighlight(shouldHighlight);
+                }
+            }
+            else
+            {
+                GrabPlaceTarget targetToUse = fallbackTarget != null ? fallbackTarget : currentTarget;
+                if (targetToUse != null)
+                {
+                    targetToUse.SetHighlight(enable);
+                }
+            }
+        }
+
         public void SetHighlight(bool enable)
         {
             bool visualsEnabled = !suppressHighlightVisuals;
 #if HIGHLIGHT_PLUS
             if (highlightEffect == null)
-                highlightEffect = GetComponent<HighlightEffect>();
+                highlightEffect = GetComponentInChildren<HighlightEffect>(true);
 
             if (highlightEffect != null)
             {
                 highlightEffect.highlighted = enable && visualsEnabled;
             }
 #endif
-        }
-
-        #endregion
-
-        #region Trigger Collider Placement Detection
-
-        private void OnTriggerEnter(Collider other)
-        {
-            if (currentState != PickableState.Grabbed) return;
-
-            GrabPlaceTarget target = other.GetComponent<GrabPlaceTarget>();
-            if (target == null)
-            {
-                target = other.GetComponentInParent<GrabPlaceTarget>();
-            }
-
-            if (target != null && (target == currentTarget || currentTarget == null))
-            {
-                // In snap range via physics trigger
-            }
         }
 
         #endregion

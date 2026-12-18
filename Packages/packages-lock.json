@@ -97,6 +97,12 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
+    "com.spatio.highlight": {
+      "version": "file:../SpatioSDK/Distribution/UPM/com.spatio.highlight",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {}
+    },
     "com.spatio.interact": {
       "version": "file:../SpatioSDK/Distribution/UPM/com.spatio.interact",
       "depth": 0,
